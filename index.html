@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VULNSCAN AI — Defensive Security · AI-Assisted Awareness</title>
+  <style>
+    :root {
+      --bg-page: #050b16;
+      --bg-nav: #070e1d;
+      --bg-card: #0c1629;
+      --bg-card-inner: #08101f;
+      --bg-input: #070d19;
+      --border-subtle: #182640;
+      --border-hover: #273c63;
+      --text-main: #f1f5f9;
+      --text-muted: #8b9bb4;
+      --accent-teal: #14d8b4;
+      --accent-blue: #3b82f6;
+      --accent-blue-hover: #2563eb;
+      --amber-bg: rgba(180, 118, 16, 0.14);
+      --amber-border: rgba(217, 146, 26, 0.35);
+      --danger-bg: rgba(220, 38, 38, 0.18);
+      --danger-text: #f87171;
+      --danger-border: rgba(239, 68, 68, 0.35);
+      --warn-bg: rgba(234, 179, 8, 0.16);
+      --warn-text: #facc15;
+      --safe-bg: rgba(16, 185, 129, 0.16);
+      --safe-text: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Navigation */
+    header.topbar {
+      background-color: var(--bg-nav);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.06em;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-star {
+      color: var(--accent-teal);
+      font-size: 0.85rem;
+    }
+
+    .brand span.ai {
+      color: var(--accent-teal);
+    }
+
+    nav.nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    nav.nav-tabs button {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 6px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    nav.nav-tabs button:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    nav.nav-tabs button.active {
+      background-color: #16233b;
+      color: var(--text-main);
+      border-color: #26395c;
+    }
+
+    /* Main Container */
+    main.container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 24px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+
+    .grid-2-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .grid-2,
+      .grid-2-equal {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 26px;
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-teal);
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      font-size: clamp(1.9rem, 3.2vw, 2.55rem);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+
+    .hero-title .accent {
+      color: var(--accent-teal);
+      display: block;
+    }
+
+    .section-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .subtext {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+
+    .pill-badge {
+      display: inline-block;
+      background-color: #13213a;
+      border: 1px solid #223659;
+      color: #93c5fd;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    /* Stat Boxes */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .stats-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-box {
+      background-color: var(--bg-card-inner);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Notice / Callout Banner */
+    .amber-notice {
+      background-color: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: #d4a74a;
+      font-size: 0.84rem;
+      padding: 12px 15px;
+      border-radius: 10px;
+      line-height: 1.45;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background-color: #122038;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn:hover {
+      background-color: #1a2d4d;
+      border-color: var(--border-hover);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-blue-hover);
+      border-color: var(--accent-blue-hover);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    /* View Panels */
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    /* Scanner Elements */
+    textarea.code-input,
+    input.form-control,
+    select.form-control {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-size: 0.86rem;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 0.16s ease;
+    }
+
+    textarea.code-input {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      min-height: 142px;
+      resize: vertical;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    textarea.code-input:focus,
+    input.form-control:focus,
+    select.form-control:focus {
+      border-color: var(--accent-blue);
+    }
+
+    /* Scan Results */
+    .results-box {
+      margin-top: 18px;
+      background-color: var(--bg-card-inner);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .risk-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .risk-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .risk-high {
+      background-color: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .risk-medium {
+      background-color: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+    }
+
+    .risk-low {
+      background-color: var(--safe-bg);
+      color: var(--safe-text);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .score-text {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .finding-item {
+      background-color: #0b1426;
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--accent-teal);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .finding-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .finding-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .finding-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .finding-fix {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    .finding-fix strong {
+      color: var(--accent-teal);
+      font-weight: 600;
+    }
+
+    /* Info Rows / List Blocks */
+    .info-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .info-row {
+      background-color: var(--bg-card-inner);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px 15px;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+
+    .info-row strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    ul.bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 8px;
+    }
+
+    ul.bullet-list li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    ul.bullet-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent-teal);
+      font-weight: bold;
+    }
+
+    /* Form Layout */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    /* Saved Findings List in Dashboard */
+    .saved-list {
+      margin: 16px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .saved-entry {
+      background-color: var(--bg-card-inner);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .saved-meta {
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+
+    .saved-meta span.muted {
+      color: var(--text-muted);
+    }
+
+    .saved-note {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="switchTab('scanner')">
+        <span class="brand-star">✦</span>
+        <span>VULNSCAN <span class="ai">AI</span></span>
+      </div>
+      <nav class="nav-tabs" aria-label="Primary Navigation">
+        <button class="active" data-tab="scanner" onclick="switchTab('scanner')">Scanner</button>
+        <button data-tab="report" onclick="switchTab('report')">Report Finding</button>
+        <button data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</button>
+        <button data-tab="guide" onclick="switchTab('guide')">Security Guide</button>
+        <button data-tab="about" onclick="switchTab('about')">About</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Persistent Top Two-Card Overview -->
+    <section class="grid-2">
+      <div class="card">
+        <div class="eyebrow">DEFENSIVE SECURITY · AI-ASSISTED AWARENESS</div>
+        <h1 class="hero-title">
+          Scan. Understand.
+          <span class="accent">Secure.</span>
+        </h1>
+        <p class="subtext">
+          Paste code, a configuration or a dependency list to check it for common vulnerability patterns. VulnScan AI explains each finding and suggests a safer fix.
+        </p>
+        <div class="pill-badge">Interactive student prototype</div>
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-value" id="stat-scans">0</div>
+            <div class="stat-label">Scans this session</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="stat-findings">0</div>
+            <div class="stat-label">Saved demo findings</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value">3</div>
+            <div class="stat-label">Risk levels</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <div class="eyebrow">QUICK REMINDER</div>
+          <h2 class="section-title">Only scan what you own.</h2>
+          <p class="subtext">
+            Use this tool on your own code and systems, or with written permission. Never paste real passwords or keys.
+          </p>
+          <div class="amber-notice" style="margin-bottom: 18px;">
+            This demo analyses text locally. It does not connect to any server, port or live system.
+          </div>
+        </div>
+        <div>
+          <button class="btn" onclick="trySample()">Try a sample &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: SCANNER -->
+    <section id="view-scanner" class="view-panel active">
+      <div class="grid-2-equal">
+        <div class="card">
+          <div class="eyebrow">CODE &amp; CONFIG ANALYSIS</div>
+          <h2 class="section-title">Scan a snippet</h2>
+          <p class="subtext">
+            Paste a code snippet, config file or dependency list. Never paste real credentials.
+          </p>
+
+          <div class="btn-group">
+            <button class="btn btn-sm" onclick="loadSample('insecure')">Insecure code</button>
+            <button class="btn btn-sm" onclick="loadSample('risky')">Risky config</button>
+            <button class="btn btn-sm" onclick="loadSample('safe')">Safe snippet</button>
+            <button class="btn btn-sm" onclick="loadSample('deps')">Snippet or configuration</button>
+          </div>
+
+          <textarea id="snippet-input" class="code-input" placeholder="Paste code, config or dependency lines here..."></textarea>
+
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn btn-primary" onclick="runScan()">Run scan</button>
+            <button class="btn" onclick="clearScan()">Clear</button>
+          </div>
+
+          <div id="scan-results" class="results-box" style="display: none;"></div>
+        </div>
+
+        <div class="card">
+          <div class="eyebrow">DETECTION SIGNALS</div>
+          <h2 class="section-title">What it checks</h2>
+          <div class="info-list" style="margin-top: 14px; margin-bottom: 16px;">
+            <div class="info-row">Hard-coded passwords, API keys or secrets</div>
+            <div class="info-row">Injection-prone code (SQL, command, script)</div>
+            <div class="info-row">Insecure transport or configuration</div>
+            <div class="info-row">Outdated or known-vulnerable components</div>
+            <div class="info-row">Weak cryptography or default credentials</div>
+          </div>
+          <div class="amber-notice">
+            A clean result does not prove a system is secure. Findings are indicators to review.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: REPORT FINDING -->
+    <section id="view-report" class="view-panel">
+      <div class="card">
+        <div class="eyebrow">TEAM REPORTING</div>
+        <h2 class="section-title">Log a finding</h2>
+        <p class="subtext">
+          Use this form to demonstrate the reporting workflow. Do not include real secrets.
+        </p>
+
+        <form id="finding-form" onsubmit="saveFinding(event)">
+          <div class="form-group">
+            <label for="finding-type">Finding type</label>
+            <select id="finding-type" class="form-control">
+              <option value="Injection risk">Injection risk</option>
+              <option value="Hard-coded secret">Hard-coded secret</option>
+              <option value="Insecure configuration">Insecure configuration</option>
+              <option value="Weak crypto / default login">Weak crypto / default login</option>
+              <option value="Outdated component">Outdated component</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="finding-date">Date noticed</label>
+            <input type="date" id="finding-date" class="form-control" required />
+          </div>
+
+          <div class="form-group">
+            <label for="finding-desc">What did you find?</label>
+            <textarea id="finding-desc" class="code-input" style="min-height: 92px; margin-bottom: 0;" placeholder="Sample: SQL built by string concatenation in login handler." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="finding-severity">Severity</label>
+            <select id="finding-severity" class="form-control">
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+
+          <div style="display: flex; gap: 10px; margin-bottom: 16px;">
+            <button type="submit" class="btn btn-primary">Save demo finding</button>
+            <button type="button" class="btn" onclick="resetForm()">Reset</button>
+          </div>
+        </form>
+
+        <div class="amber-notice">
+          Findings are saved only in this browser. They are not sent to any security team or vulnerability database.
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: DASHBOARD -->
+    <section id="view-dashboard" class="view-panel">
+      <div class="card">
+        <div class="eyebrow">PROTOTYPE ACTIVITY</div>
+        <h2 class="section-title">Findings dashboard</h2>
+        <p class="subtext">
+          Shows findings stored in this browser. This is not real-time threat data.
+        </p>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-value" id="dash-total">0</div>
+            <div class="stat-label">Total findings</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="dash-high">0</div>
+            <div class="stat-label">High severity</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="dash-scans">0</div>
+            <div class="stat-label">Scans run</div>
+          </div>
+        </div>
+
+        <div id="saved-findings-list" class="saved-list"></div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
+          <button class="btn" onclick="exportJSON()">Export JSON</button>
+          <button class="btn" onclick="clearFindings()">Clear local findings</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: SECURITY GUIDE -->
+    <section id="view-guide" class="view-panel">
+      <div class="grid-2-equal">
+        <div class="card">
+          <div class="eyebrow">QUICK RESPONSE</div>
+          <h2 class="section-title">If you find a vulnerability</h2>
+          <ul class="bullet-list">
+            <li>Do not exploit it or test it on systems you do not own.</li>
+            <li>Remove secrets from code and rotate any exposed key.</li>
+            <li>Update outdated libraries to supported versions.</li>
+            <li>Use HTTPS and secure defaults in every configuration.</li>
+            <li>Report it to the system owner through official channels.</li>
+            <li>Re-scan after fixing to confirm the issue is resolved.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="eyebrow">COMMON TERMS</div>
+          <h2 class="section-title">Know the terms</h2>
+          <div class="info-list" style="margin-top: 14px;">
+            <div class="info-row"><strong>Vulnerability:</strong> A weakness that could be misused.</div>
+            <div class="info-row"><strong>Threat:</strong> A possible danger that may use a weakness.</div>
+            <div class="info-row"><strong>SQL injection:</strong> Untrusted input changing a database query.</div>
+            <div class="info-row"><strong>CVE:</strong> A public identifier for a known flaw.</div>
+            <div class="info-row"><strong>Patch:</strong> An update that fixes a flaw.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: ABOUT -->
+    <section id="view-about" class="view-panel">
+      <div class="card">
+        <div class="eyebrow">PROJECT OVERVIEW</div>
+        <h2 class="section-title">About VulnScan AI</h2>
+        <p class="subtext">
+          A student concept that helps people recognise common vulnerability patterns, understand why they matter and learn safer fixes.
+        </p>
+
+        <div class="info-list" style="margin-bottom: 16px;">
+          <div class="info-row">
+            <strong>Current prototype:</strong> Local rule-based scan, AI-style explanations, finding form, dashboard, sample inputs and security guide.
+          </div>
+          <div class="info-row">
+            <strong>Future development:</strong> Live CVE feeds, trained AI model, secure backend, team reporting and expert-reviewed rules.
+          </div>
+        </div>
+
+        <div class="amber-notice">
+          Educational prototype only. It is not a professional security tool and cannot guarantee a system is safe.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "vulnscan_ai_findings_v1";
+    let sessionScans = 0;
+
+    const SAMPLES = {
+      insecure: `query = "SELECT * FROM users WHERE id=" + user_id
+password = "admin123"
+api_key = "sk-live-demo-0000"
+hash = md5(password)
+requests.get("http://example.com", verify=False)`,
+      risky: `DEBUG = True
+ALLOWED_HOSTS = ["*"]
+API_ENDPOINT = "http://internal-api.local/v1"
+SSL_VERIFY = False
+DEFAULT_ADMIN = "root:toor"`,
+      safe: `cursor.execute("SELECT id, email FROM users WHERE id = %s", (user_id,))
+api_key = os.environ.get("SERVICE_API_KEY")
+password_hash = argon2.hash(password)
+response = requests.get("https://api.example.com/status", timeout=10)`,
+      deps: `flask==0.12.2
+pyyaml==3.12
+requests==2.19.0
+urllib3==1.24.1`
+    };
+
+    const RULES = [
+      {
+        title: "Hard-coded secret",
+        score: 4,
+        pattern: /(password|passwd|secret|api_key|apikey|token|default_admin)\s*=\s*["'][^"']+["']/i,
+        desc: "Secrets stored in code can be read by anyone with access to the repository.",
+        fix: "Move secrets to environment variables or a secrets manager and rotate exposed keys."
+      },
+      {
+        title: "Injection risk",
+        score: 4,
+        pattern: /(SELECT\s+.*FROM\s+.*(\+|\$\{|%s.*%)|eval\(|exec\(|os\.system\(|shell\s*=\s*True|innerHTML\s*=)/i,
+        desc: "Building queries or commands from untrusted input lets attackers change their meaning.",
+        fix: "Use parameterised queries and avoid eval, shell calls and raw HTML insertion."
+      },
+      {
+        title: "Insecure configuration",
+        score: 2,
+        pattern: /(http:\/\/|verify\s*=\s*False|SSL_VERIFY\s*=\s*False|DEBUG\s*=\s*True|ALLOWED_HOSTS\s*=\s*\[\s*["']\*["']\s*\])/i,
+        desc: "Unencrypted traffic, disabled certificate checks or debug mode expose data and internals.",
+        fix: "Use HTTPS, keep certificate checks on, disable debug and restrict allowed origins."
+      },
+      {
+        title: "Weak crypto / default login",
+        score: 2,
+        pattern: /(md5\(|sha1\(|admin123|root:toor|password123)/i,
+        desc: "Weak algorithms and default logins are easy to break or guess.",
+        fix: "Use modern hashing such as Argon2 or bcrypt and change all default credentials."
+      },
+      {
+        title: "Outdated or known-vulnerable component",
+        score: 2,
+        pattern: /(flask==0\.|pyyaml==3\.|requests==2\.19|urllib3==1\.24)/i,
+        desc: "Older library versions often contain publicly documented security flaws (CVEs).",
+        fix: "Upgrade dependencies to actively maintained, patched versions and review lockfiles regularly."
+      }
+    ];
+
+    function getFindings() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setFindings(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      updateStats();
+    }
+
+    function updateStats() {
+      const findings = getFindings();
+      const highCount = findings.filter(f => f.severity === "High").length;
+
+      document.getElementById("stat-scans").textContent = sessionScans;
+      document.getElementById("stat-findings").textContent = findings.length;
+
+      document.getElementById("dash-total").textContent = findings.length;
+      document.getElementById("dash-high").textContent = highCount;
+      document.getElementById("dash-scans").textContent = sessionScans;
+
+      renderDashboardList(findings);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll("nav.nav-tabs button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".view-panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === "view-" + tabName);
+      });
+    }
+
+    function loadSample(key) {
+      document.getElementById("snippet-input").value = SAMPLES[key] || "";
+    }
+
+    function trySample() {
+      switchTab("scanner");
+      loadSample("insecure");
+      runScan();
+    }
+
+    function clearScan() {
+      document.getElementById("snippet-input").value = "";
+      const box = document.getElementById("scan-results");
+      box.style.display = "none";
+      box.innerHTML = "";
+    }
+
+    function runScan() {
+      const code = document.getElementById("snippet-input").value.trim();
+      const box = document.getElementById("scan-results");
+      if (!code) {
+        box.style.display = "block";
+        box.innerHTML = `<div class="finding-desc">Paste a code snippet or choose one of the sample buttons above to run a local pattern check.</div>`;
+        return;
+      }
+
+      sessionScans += 1;
+      updateStats();
+
+      const matches = RULES.filter(rule => rule.pattern.test(code));
+      const totalScore = matches.reduce((sum, r) => sum + r.score, 0);
+
+      let riskLabel = "Low Risk";
+      let riskClass = "risk-low";
+      if (totalScore >= 6) {
+        riskLabel = "High Risk";
+        riskClass = "risk-high";
+      } else if (totalScore >= 2) {
+        riskLabel = "Medium Risk";
+        riskClass = "risk-medium";
+      }
+
+      let html = `
+        <div class="risk-header">
+          <span class="risk-pill ${riskClass}">${riskLabel}</span>
+          <span class="score-text">Score ${totalScore}</span>
+        </div>
+      `;
+
+      if (matches.length === 0) {
+        html += `
+          <div class="finding-item">
+            <div class="finding-title">No common vulnerability patterns matched</div>
+            <div class="finding-desc">This snippet did not trigger any built-in demo rules.</div>
+            <div class="finding-fix"><strong>Note:</strong> Always perform peer code review and dependency audits before deployment.</div>
+          </div>
+        `;
+      } else {
+        matches.forEach(item => {
+          html += `
+            <div class="finding-item">
+              <div class="finding-title">${item.title}</div>
+              <div class="finding-desc">${item.desc}</div>
+              <div class="finding-fix"><strong>Fix:</strong> ${item.fix}</div>
+            </div>
+          `;
+        });
+      }
+
+      box.style.display = "block";
+      box.innerHTML = html;
+    }
+
+    function saveFinding(e) {
+      e.preventDefault();
+      const type = document.getElementById("finding-type").value;
+      const date = document.getElementById("finding-date").value;
+      const desc = document.getElementById("finding-desc").value.trim();
+      const severity = document.getElementById("finding-severity").value;
+
+      if (!desc) return;
+
+      const list = getFindings();
+      list.unshift({
+        id: Date.now(),
+        type,
+        date,
+        desc,
+        severity
+      });
+      setFindings(list);
+      resetForm();
+      switchTab("dashboard");
+    }
+
+    function resetForm() {
+      document.getElementById("finding-form").reset();
+      setTodayDate();
+    }
+
+    function renderDashboardList(findings) {
+      const container = document.getElementById("saved-findings-list");
+      if (!findings.length) {
+        container.innerHTML = `<div class="info-row" style="color: var(--text-muted);">No demo findings logged yet. Use <strong>Report Finding</strong> to add one.</div>`;
+        return;
+      }
+
+      container.innerHTML = findings.map(item => `
+        <div class="saved-entry">
+          <div>
+            <div class="saved-meta">
+              <strong>${escapeHtml(item.type)}</strong>
+              <span class="muted"> · ${escapeHtml(item.severity)} · ${escapeHtml(item.date)}</span>
+            </div>
+            <div class="saved-note">${escapeHtml(item.desc)}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function exportJSON() {
+      const data = JSON.stringify(getFindings(), null, 2);
+      const blob = new Blob([data], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "vulnscan-ai-findings.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function clearFindings() {
+      localStorage.removeItem(STORAGE_KEY);
+      updateStats();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function setTodayDate() {
+      const dateInput = document.getElementById("finding-date");
+      if (dateInput) {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const dd = String(now.getDate()).padStart(2, "0");
+        dateInput.value = `${yyyy}-${mm}-${dd}`;
+      }
+    }
+
+    // Initialize on load
+    setTodayDate();
+    updateStats();
+  </script>
+</body>
+</html>
